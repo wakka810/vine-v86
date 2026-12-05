@@ -872,6 +872,12 @@ pub unsafe fn call_interrupt_vector(
     is_software_int: bool,
     error_code: Option<i32>,
 ) {
+    if vine_execution_active && is_software_int {
+        vine_stop_reason = 0x200 | interrupt_nr as u32;
+        vine_stop_error_code = -1;
+        return;
+    }
+
     if *protected_mode {
         if vm86_mode() && *cr.offset(4) & CR4_VME != 0 {
             panic!("Unimplemented: VME");
